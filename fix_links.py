@@ -3,9 +3,9 @@ import urllib.parse
 import os
 
 # Config
-vault_name = "🔧物流行业技术方案"
-json_path = r"c:\Users\ryshi\.trae\行政助理\logistics-tech-landscape-v2\data\landscape.json"
-js_path = r"c:\Users\ryshi\.trae\行政助理\logistics-tech-landscape-v2\data\data.js"
+vault_name = "物流行业技术方案"
+json_path = os.path.join("logistics-tech-landscape-v2", "data", "landscape.json")
+js_path = os.path.join("logistics-tech-landscape-v2", "data", "data.js")
 
 print(f"Reading {json_path}...")
 with open(json_path, 'r', encoding='utf-8') as f:

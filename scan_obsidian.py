@@ -3,7 +3,7 @@ import frontmatter
 import json
 import urllib.parse
 
-def scan_vault(vault_path, vault_name="AIC-000", link_prefix=""):
+def scan_vault(vault_path, vault_name="物流行业技术方案", link_prefix=""):
     technologies = []
     
     # 遍历所有 markdown 文件
@@ -44,8 +44,8 @@ def scan_vault(vault_path, vault_name="AIC-000", link_prefix=""):
                     
                     # 构建 Obsidian 完整路径 (用于 Link)
                     # rel_path 是例如 "ERP系统\CargoWare.md"
-                    # link_prefix 是例如 "🔧物流行业技术方案"
-                    # 组合后: "🔧物流行业技术方案/ERP系统/CargoWare" (去掉 .md)
+                    # link_prefix 是例如 "物流行业技术方案"
+                    # 组合后: "物流行业技术方案/ERP系统/CargoWare" (去掉 .md)
                     
                     clean_rel_path = rel_path.replace('\\', '/')
                     if clean_rel_path.endswith('.md'):
@@ -88,21 +88,20 @@ def scan_vault(vault_path, vault_name="AIC-000", link_prefix=""):
     return technologies
 
 if __name__ == "__main__":
-    # 使用用户提供的真实 Vault 路径
-    # 注意：这里是 Vault 中的一个子文件夹，但我们只扫描这个子文件夹
-    vault_path = r"C:\Users\ryshi\Documents\AIC-000\🔧物流行业技术方案"
+    # 使用相对路径作为示例
+    vault_path = os.path.join("example_vault")
     
-    # Obsidian Vault 名称 (用户指定的)
-    VAULT_NAME = "AIC-000"
-    # 链接前缀 (因为我们扫描的是 Vault 下的一个子目录，所以链接路径需要补全)
-    LINK_PREFIX = "🔧物流行业技术方案"
+    # Obsidian Vault 名称
+    VAULT_NAME = "物流行业技术方案"
+    # 链接前缀
+    LINK_PREFIX = "物流行业技术方案"
 
     # 检查路径是否存在
     if not os.path.exists(vault_path):
         print(f"Warning: Path not found: {vault_path}")
         print("Falling back to mock path for demonstration...")
-        vault_path = "./mock_obsidian_vault"
-        VAULT_NAME = "MyVault" # Mock vault name
+        vault_path = "./example_vault"
+        VAULT_NAME = "物流行业技术方案"
         LINK_PREFIX = ""
     else:
         print(f"Scanning Vault Sub-folder at: {vault_path}")
@@ -114,13 +113,13 @@ if __name__ == "__main__":
     pass
 
     # 输出到 JSON 文件 (Backup)
-    output_path_json = "./logistics-tech-landscape-v2/data/landscape.json"
+    output_path_json = os.path.join("logistics-tech-landscape-v2", "data", "landscape.json")
     os.makedirs(os.path.dirname(output_path_json), exist_ok=True)
     with open(output_path_json, 'w', encoding='utf-8') as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
 
     # 输出到 data.js (Web直接使用)
-    output_path_js = "./logistics-tech-landscape-v2/data/data.js"
+    output_path_js = os.path.join("logistics-tech-landscape-v2", "data", "data.js")
     with open(output_path_js, 'w', encoding='utf-8') as f:
         json_str = json.dumps(data, ensure_ascii=False, indent=2)
         f.write(f"window.landscapeData = {json_str};")
