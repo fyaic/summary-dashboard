@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logistics Tech Lifecycle Landscape</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Vue 3 -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .tech-card {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .tech-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Flow Arrows */
+        .flow-arrow {
+            position: absolute;
+            right: -1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 10;
+            color: #94a3b8;
+        }
+
+        /* Zone Headers */
+        .zone-header {
+            font-size: 0.875rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 h-screen flex flex-col overflow-hidden">
+    <div id="app" class="h-full flex flex-col">
+        <!-- Navigation -->
+        <nav class="glass-panel sticky top-0 z-50 border-b border-white/50">
+            <div class="max-w-[1920px] mx-auto px-6">
+                <div class="flex justify-between h-16">
+                    <div class="flex items-center gap-4">
+                        <div class="bg-indigo-600 text-white p-2 rounded-lg shadow-lg shadow-indigo-200">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2"></path></svg>
+                        </div>
+                        <div>
+                            <h1 class="font-bold text-xl tracking-tight text-slate-900">Logistics Tech Lifecycle</h1>
+                            <p class="text-xs text-slate-500 font-medium">End-to-End Value Chain Visualization</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="text-sm text-slate-500 bg-slate-100 px-3 py-1 rounded-full">
+                            {{ totalItems }} Technologies Mapped
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 overflow-hidden p-6 relative flex flex-col gap-6">
+            <!-- Loading / Error State -->
+            <div v-if="loading" class="absolute inset-0 z-50 flex items-center justify-center bg-slate-50/80 backdrop-blur-sm">
+                <div class="flex flex-col items-center gap-3">
+                    <div class="w-8 h-8 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin"></div>
+                    <p class="text-slate-500 font-medium">Loading Landscape Data...</p>
+                </div>
+            </div>
+            <div v-if="error" class="absolute inset-0 z-50 flex items-center justify-center bg-red-50/90 backdrop-blur-sm">
+                <div class="text-center max-w-md p-6 bg-white rounded-xl shadow-xl border border-red-200">
+                    <svg class="w-12 h-12 text-red-500 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                    <h3 class="text-lg font-bold text-red-700 mb-2">Data Load Error</h3>
+                    <p class="text-red-600">{{ error }}</p>
+                    <button @click="window.location.reload()" class="mt-4 px-4 py-2 bg-red-100 text-red-700 rounded-lg hover:bg-red-200 transition">Retry</button>
+                </div>
+            </div>
+
+            <!-- Background Gradients -->
+            <div class="absolute inset-0 pointer-events-none overflow-hidden">
+                <div class="absolute top-0 left-0 w-1/4 h-full bg-red-50/50"></div>
+                <div class="absolute top-0 left-1/4 w-1/4 h-full bg-amber-50/50"></div>
+                <div class="absolute top-0 left-2/4 w-1/4 h-full bg-sky-50/50"></div>
+                <div class="absolute top-0 left-3/4 w-1/4 h-full bg-emerald-50/50"></div>
+            </div>
+
+            <!-- Top Row: Digital Agents (Full Width) -->
+            <div class="flex-shrink-0 glass-panel rounded-2xl p-4 border-t-4 border-t-purple-400 bg-slate-50/80">
+                <div class="zone-header text-purple-600 border-purple-200 flex justify-between items-center">
+                    <span class="flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                        Digital Agents & AI Workforce
+                    </span>
+                    <span class="bg-purple-100 text-purple-600 px-2 rounded text-xs">{{ zones.agents.length }}</span>
+                </div>
+                <div class="overflow-x-auto custom-scrollbar pb-2">
+                    <div class="flex gap-3 min-w-max">
+                        <div v-for="item in zones.agents" :key="item.id" @click="openObsidian(item.link)"
+                             class="tech-card w-48 bg-white p-3 rounded-xl border border-purple-100 cursor-pointer hover:border-purple-300 shadow-sm group relative flex-shrink-0">
+                            <div class="flex justify-between items-start">
+                                <h3 class="font-semibold text-slate-700 text-sm truncate pr-5" :title="item.name">{{ item.name }}</h3>
+                                <svg class="w-3.5 h-3.5 text-purple-400 opacity-0 group-hover:opacity-100 transition-opacity absolute right-3 top-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                            </div>
+                            <div class="flex flex-wrap gap-1 mt-2">
+                                <span v-for="tag in item.tags.slice(0, 2)" class="text-[10px] px-1.5 py-0.5 bg-purple-50 text-purple-600 rounded border border-purple-100">#{{tag}}</span>
+                            </div>
+                        </div>
+                         <!-- Placeholder if empty -->
+                        <div v-if="zones.agents.length === 0" class="text-sm text-slate-400 italic p-2">
+                            No active agents deployed yet...
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Middle Row: Process Lifecycle (3 Columns) -->
+            <div class="flex-1 grid grid-cols-3 gap-6 min-h-0">
+                <!-- Zone 1: Acquisition -->
+                <div class="relative flex flex-col h-full min-h-0 glass-panel rounded-2xl p-4 border-t-4 border-t-rose-400">
+                    <div class="zone-header text-rose-600 border-rose-200 flex justify-between">
+                        <span>1. Customer Acquisition</span>
+                        <span class="bg-rose-100 text-rose-600 px-2 rounded text-xs flex items-center">{{ zones.acquisition.length }}</span>
+                    </div>
+                    <div class="flex-1 overflow-y-auto space-y-3 pr-2 custom-scrollbar">
+                        <div v-for="item in zones.acquisition" :key="item.id" @click="openObsidian(item.link)"
+                             class="tech-card bg-white/80 p-3 rounded-xl border border-rose-100 cursor-pointer hover:border-rose-300 group relative">
+                            <div class="flex justify-between items-start">
+                                <h3 class="font-semibold text-slate-700 text-sm truncate pr-5" :title="item.name">{{ item.name }}</h3>
+                                <svg class="w-3.5 h-3.5 text-rose-400 opacity-0 group-hover:opacity-100 transition-opacity absolute right-3 top-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                            </div>
+                            <div class="flex flex-wrap gap-1 mt-2">
+                                <span v-for="tag in item.tags.slice(0, 2)" class="text-[10px] px-1.5 py-0.5 bg-rose-50 text-rose-600 rounded border border-rose-100">#{{tag}}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Arrow -->
+                    <div class="flow-arrow">
+                        <svg class="w-8 h-8 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
+                    </div>
+                </div>
+
+                <!-- Zone 2: Matching -->
+                <div class="relative flex flex-col h-full min-h-0 glass-panel rounded-2xl p-4 border-t-4 border-t-amber-400">
+                    <div class="zone-header text-amber-600 border-amber-200 flex justify-between">
+                        <span>2. Order Matching</span>
+                        <span class="bg-amber-100 text-amber-600 px-2 rounded text-xs flex items-center">{{ zones.matching.length }}</span>
+                    </div>
+                    <div class="flex-1 overflow-y-auto space-y-3 pr-2 custom-scrollbar">
+                        <div v-for="item in zones.matching" :key="item.id" @click="openObsidian(item.link)"
+                             class="tech-card bg-white/80 p-3 rounded-xl border border-amber-100 cursor-pointer hover:border-amber-300 group relative">
+                            <div class="flex justify-between items-start">
+                                <h3 class="font-semibold text-slate-700 text-sm truncate pr-5" :title="item.name">{{ item.name }}</h3>
+                                <svg class="w-3.5 h-3.5 text-amber-400 opacity-0 group-hover:opacity-100 transition-opacity absolute right-3 top-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                            </div>
+                            <div class="flex flex-wrap gap-1 mt-2">
+                                <span v-for="tag in item.tags.slice(0, 2)" class="text-[10px] px-1.5 py-0.5 bg-amber-50 text-amber-600 rounded border border-amber-100">#{{tag}}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Arrow -->
+                    <div class="flow-arrow">
+                        <svg class="w-8 h-8 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
+                    </div>
+                </div>
+
+                <!-- Zone 3: Fulfillment -->
+                <div class="relative flex flex-col h-full min-h-0 glass-panel rounded-2xl p-4 border-t-4 border-t-sky-400">
+                    <div class="zone-header text-sky-600 border-sky-200 flex justify-between">
+                        <span>3. Order Fulfillment</span>
+                        <span class="bg-sky-100 text-sky-600 px-2 rounded text-xs flex items-center">{{ zones.fulfillment.length }}</span>
+                    </div>
+                    <div class="flex-1 overflow-y-auto space-y-3 pr-2 custom-scrollbar">
+                        <div v-for="item in zones.fulfillment" :key="item.id" @click="openObsidian(item.link)"
+                             class="tech-card bg-white/80 p-3 rounded-xl border border-sky-100 cursor-pointer hover:border-sky-300 group relative">
+                            <div class="flex justify-between items-start">
+                                <h3 class="font-semibold text-slate-700 text-sm truncate pr-5" :title="item.name">{{ item.name }}</h3>
+                                <svg class="w-3.5 h-3.5 text-sky-400 opacity-0 group-hover:opacity-100 transition-opacity absolute right-3 top-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                            </div>
+                            <div class="flex flex-wrap gap-1 mt-2">
+                                <span v-for="tag in item.tags.slice(0, 2)" class="text-[10px] px-1.5 py-0.5 bg-sky-50 text-sky-600 rounded border border-sky-100">#{{tag}}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Row: Foundation (1 Full Width Column) -->
+            <div class="h-1/3 flex-shrink-0 glass-panel rounded-2xl p-4 border-t-4 border-t-indigo-400 bg-slate-50/80">
+                <div class="zone-header text-indigo-600 border-indigo-200 flex justify-between items-center">
+                    <span class="flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                        Digital Foundation (ERP, BI, Infrastructure, Agents)
+                    </span>
+                    <span class="bg-indigo-100 text-indigo-600 px-2 rounded text-xs">{{ zones.foundation.length }}</span>
+                </div>
+                <div class="h-[calc(100%-3rem)] overflow-y-auto custom-scrollbar">
+                    <div class="grid grid-cols-6 gap-3">
+                        <div v-for="item in zones.foundation" :key="item.id" @click="openObsidian(item.link)"
+                             class="tech-card bg-white p-3 rounded-xl border border-indigo-100 cursor-pointer hover:border-indigo-300 shadow-sm group relative">
+                            <div class="flex justify-between items-start">
+                                <h3 class="font-semibold text-slate-700 text-sm truncate pr-5" :title="item.name">{{ item.name }}</h3>
+                                <svg class="w-3.5 h-3.5 text-indigo-400 opacity-0 group-hover:opacity-100 transition-opacity absolute right-3 top-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                            </div>
+                            <div class="text-xs text-slate-400 mt-1 truncate">{{ item.category || 'Platform' }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Load Data -->
+    <script src="data/data.js"></script>
+
+    <script>
+        const { createApp, ref, computed, onMounted } = Vue;
+
+        createApp({
+            setup() {
+                const zones = ref({
+                    agents: [],
+                    acquisition: [],
+                    matching: [],
+                    fulfillment: [],
+                    finance: [], // Kept in data structure but hidden in UI
+                    foundation: []
+                });
+
+                const loading = ref(true);
+                const error = ref(null);
+
+                // Open Obsidian Link
+                const openObsidian = (link) => {
+                    if (link) {
+                        window.location.href = link;
+                    }
+                };
+
+                // Improved Categorization Logic
+                const categorizeItem = (item) => {
+                    const name = (item.name || '').toLowerCase();
+                    const cat = (item.category || '').toLowerCase();
+                    const tags = (item.tags || []).join(' ').toLowerCase();
+                    const text = `${name} ${cat} ${tags}`;
+
+                    // 0. Digital Agents & AI (Top Priority)
+                    if (text.includes('agent') || text.includes('ai') || text.includes('copilot') || 
+                        text.includes('bot') || text.includes('llm') || text.includes('gpt') || 
+                        text.includes('智能') || text.includes('助手') || text.includes('机器人') ||
+                        text.includes('automation') || text.includes('rpa') || text.includes('model')) {
+                        return 'agents';
+                    }
+
+                    // 1. Acquisition (获客 - Marketing, Sales, CRM)
+                    if (text.includes('获客') || text.includes('marketing') || text.includes('sales') || text.includes('crm') || 
+                        text.includes('外贸') || text.includes('探迹') || text.includes('lead') || text.includes('customer') ||
+                        text.includes('询价') || text.includes('报价') || text.includes('客户') || text.includes('营销') || 
+                        text.includes('推广')) {
+                        return 'acquisition';
+                    }
+
+                    // 2. Matching (撮合 - Booking, Pricing, Freight Forwarding)
+                    if (text.includes('撮合') || text.includes('matching') || text.includes('pricing') || text.includes('rate') || 
+                        text.includes('freight') || text.includes('booking') || text.includes('market') || text.includes('数字货代') ||
+                        text.includes('jctrans') || text.includes('运价') || text.includes('订舱') || text.includes('交易') || 
+                        text.includes('marketplace') || text.includes('平台') || text.includes('货代')) {
+                        return 'matching';
+                    }
+
+                    // 4. Finance (财务 - Settlement, Payment) -> Merged to Foundation if UI hidden, or keep separate?
+                    // User said "cancel finance part", so we can map these to Foundation or just keep them in 'finance' but not show them.
+                    // Better to map them to Foundation if they exist so they aren't lost, or just keep them hidden if user insists.
+                    // Let's map to Foundation for now so they appear somewhere, or keep as 'finance' and ignore.
+                    // Given "cancel finance part because it is empty", I'll leave logic but since it's empty it won't matter.
+                    if (text.includes('财务') || text.includes('finance') || text.includes('bill') || text.includes('invoice') || 
+                        text.includes('payment') || text.includes('settle') || text.includes('cost') || text.includes('tax') || 
+                        text.includes('audit') || text.includes('结算') || text.includes('支付') || text.includes('账单') || 
+                        text.includes('发票') || text.includes('费控') || text.includes('财税') || text.includes('保险')) {
+                        return 'foundation'; // Map to foundation instead of finance since finance UI is gone
+                    }
+
+                    // 3. Fulfillment (履约 - TMS, WMS, OMS, Visibility)
+                    if (text.includes('wms') || text.includes('tms') || text.includes('oms') || text.includes('track') || 
+                        text.includes('visibility') || text.includes('customs') || text.includes('海关') || text.includes('warehouse') ||
+                        text.includes('transport') || text.includes('logistics') || text.includes('shipping') || text.includes('carrier') ||
+                        text.includes('仓储') || text.includes('运输') || text.includes('关务') || text.includes('拖车') || 
+                        text.includes('轨迹') || text.includes('履约') || text.includes('调度') || text.includes('港口') || 
+                        text.includes('船东') || text.includes('车队')) {
+                        return 'fulfillment';
+                    }
+
+                    // 5. Foundation (Default & Infrastructure)
+                    // Everything else falls here, or specific infrastructure keywords
+                    return 'foundation'; 
+                };
+
+                const processData = (data) => {
+                    zones.value = {
+                        agents: [],
+                        acquisition: [],
+                        matching: [],
+                        fulfillment: [],
+                        finance: [],
+                        foundation: []
+                    };
+
+                    data.forEach(item => {
+                        // Skip irrelevant items if needed, or keep all
+                        if (item.name.includes('Report') || item.name.includes('报告')) return; // Optional filter
+
+                        const zoneKey = categorizeItem(item);
+                        zones.value[zoneKey].push(item);
+                    });
+                    loading.value = false;
+                };
+
+                onMounted(() => {
+                    try {
+                        if (window.landscapeData) {
+                            processData(window.landscapeData);
+                        } else {
+                            // Fallback to fetch if data.js didn't load (though it should)
+                            fetch('data/landscape.json')
+                                .then(res => res.json())
+                                .then(data => processData(data))
+                                .catch(err => {
+                                    console.error('Error loading data:', err);
+                                    error.value = "Failed to load data. Please ensure data/data.js exists.";
+                                    loading.value = false;
+                                });
+                        }
+                    } catch (e) {
+                        console.error(e);
+                        error.value = e.message;
+                        loading.value = false;
+                    }
+                });
+
+                return {
+                    zones,
+                    loading,
+                    error,
+                    openObsidian,
+                    totalItems: computed(() => {
+                        return Object.values(zones.value).reduce((acc, curr) => acc + curr.length, 0);
+                    })
+                };
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>

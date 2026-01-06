@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logistics Tech Landscape</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- ECharts -->
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <!-- Vue 3 -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+        }
+        
+        .chart-container-glass {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(226, 232, 240, 1);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+        }
+
+        .kanban-col {
+            background: #f1f5f9; /* slate-100 */
+        }
+
+        .kanban-card {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .kanban-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            border-color: #3b82f6;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 h-screen flex flex-col overflow-hidden">
+    <div id="app" class="h-full flex flex-col">
+        <!-- Navigation -->
+        <nav class="glass-nav sticky top-0 z-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between h-16">
+                    <div class="flex items-center gap-3">
+                        <div class="bg-blue-600 text-white p-1.5 rounded-lg">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.384-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+                        </div>
+                        <span class="font-bold text-xl tracking-tight text-slate-900">Logistics Tech Landscape</span>
+                        <span class="bg-blue-50 text-blue-700 text-xs px-2 py-1 rounded-full border border-blue-100 font-medium">v1.2</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <button @click="currentView = 'landscape'" 
+                            :class="['px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200', 
+                            currentView === 'landscape' ? 'bg-slate-900 text-white shadow-md' : 'text-slate-600 hover:bg-slate-100']">
+                            <span class="flex items-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+                                Landscape
+                            </span>
+                        </button>
+                        <button @click="currentView = 'kanban'" 
+                            :class="['px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200', 
+                            currentView === 'kanban' ? 'bg-slate-900 text-white shadow-md' : 'text-slate-600 hover:bg-slate-100']">
+                            <span class="flex items-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2"></path></svg>
+                                Kanban
+                            </span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="flex-1 overflow-hidden p-4 sm:p-6 lg:p-8 relative">
+            <!-- Background Decorative Elements -->
+            <div class="absolute top-0 left-0 w-full h-full overflow-hidden -z-10 pointer-events-none">
+                <div class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-blue-100/50 rounded-full blur-3xl opacity-60"></div>
+                <div class="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-indigo-100/50 rounded-full blur-3xl opacity-60"></div>
+            </div>
+
+            <!-- Landscape View -->
+            <div v-show="currentView === 'landscape'" class="h-full chart-container-glass rounded-2xl p-1 animate-fade-in">
+                <div id="chart-container" class="w-full h-full rounded-xl overflow-hidden"></div>
+            </div>
+
+            <!-- Kanban View -->
+            <div v-show="currentView === 'kanban'" class="h-full flex gap-6 overflow-x-auto pb-4 snap-x">
+                <div v-for="(col, index) in kanbanColumns" :key="col.key" class="snap-center flex-shrink-0 w-80 flex flex-col h-full bg-white/50 backdrop-blur-sm rounded-2xl border border-slate-200/60 shadow-sm overflow-hidden">
+                    <!-- Column Header -->
+                    <div class="p-4 border-b border-slate-100 flex justify-between items-center bg-white/80">
+                        <div class="flex items-center gap-2">
+                            <div class="w-2 h-2 rounded-full bg-slate-400"></div>
+                            <h3 class="font-semibold text-slate-700 truncate max-w-[180px]" :title="col.label">{{ col.label }}</h3>
+                        </div>
+                        <span class="bg-slate-100 text-slate-500 px-2.5 py-0.5 rounded-full text-xs font-medium">{{ getItemsByCategory(col.key).length }}</span>
+                    </div>
+                    
+                    <!-- Column Body -->
+                    <div class="p-3 flex-1 overflow-y-auto space-y-3 kanban-col custom-scrollbar">
+                        <div v-for="item in getItemsByCategory(col.key)" :key="item.id" 
+                             class="kanban-card bg-white p-4 rounded-xl shadow-sm border border-slate-100 cursor-pointer group relative"
+                             @click="openObsidian(item.link)">
+                            
+                            <!-- Hover Effect: External Link Icon -->
+                            <div class="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                                <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                            </div>
+
+                            <div class="flex flex-col gap-2">
+                                <h3 class="font-semibold text-slate-700 pr-6">{{ item.name }}</h3>
+                                
+                                <div v-if="item.tags && item.tags.length" class="flex flex-wrap gap-1.5 mt-1">
+                                    <span v-for="tag in item.tags.slice(0, 3)" :key="tag" 
+                                          class="text-xs text-slate-500 bg-slate-100/80 px-1.5 py-0.5 rounded border border-slate-200">
+                                        #{{ tag }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const { createApp, ref, onMounted, computed } = Vue;
+
+        createApp({
+            setup() {
+                const currentView = ref('landscape');
+                const technologies = ref([]);
+                let myChart = null;
+
+                // Pastel/Macaron Palette (Light, Low Saturation)
+                const colorPalette = [
+                    '#fecdd3', // Rose 200 (Light Pink)
+                    '#bfdbfe', // Blue 200 (Light Blue)
+                    '#fde68a', // Amber 200 (Light Yellow)
+                    '#fed7aa', // Orange 200 (Light Orange)
+                    '#ddd6fe', // Violet 200 (Light Purple)
+                    '#a7f3d0', // Emerald 200 (Light Green)
+                    '#e9d5ff', // Purple 200
+                    '#bae6fd', // Sky 200
+                ];
+
+                const kanbanColumns = computed(() => {
+                    const categories = new Set();
+                    if (technologies.value) {
+                        technologies.value.forEach(item => {
+                            categories.add(item.category || 'Uncategorized');
+                        });
+                    }
+                    return Array.from(categories).sort().map(cat => ({
+                        key: cat,
+                        label: cat
+                    }));
+                });
+
+                const getItemsByCategory = (category) => {
+                    if (!technologies.value) return [];
+                    return technologies.value.filter(item => {
+                        const itemCat = item.category || 'Uncategorized';
+                        return itemCat === category;
+                    });
+                };
+
+                const fetchData = async () => {
+                    try {
+                        const response = await fetch('data/landscape.json');
+                        const data = await response.json();
+                        technologies.value = data;
+                        initChart();
+                    } catch (error) {
+                        console.error('Error fetching data:', error);
+                    }
+                };
+
+                const initChart = () => {
+                    if (myChart) myChart.dispose();
+                    const container = document.getElementById('chart-container');
+                    if (!container) return;
+                    
+                    myChart = echarts.init(container);
+
+                    const treeMapData = [];
+                    // 1. Group by Category
+                    const categories = {};
+                    
+                    technologies.value.forEach(item => {
+                        const categoryName = item.category || 'Uncategorized';
+                        if (!categories[categoryName]) {
+                            categories[categoryName] = {
+                                name: categoryName,
+                                children: []
+                            };
+                        }
+                        
+                        // Add item as a leaf node
+                        categories[categoryName].children.push({
+                            name: item.name,
+                            value: 1, // Equal weight for now
+                            item: item // Store full item data for click handler
+                        });
+                    });
+
+                    // 2. Convert to ECharts Tree format
+                    Object.values(categories).forEach(cat => {
+                        treeMapData.push(cat);
+                    });
+
+                    const option = {
+                        backgroundColor: 'transparent',
+                        color: colorPalette, // Apply Pastel palette
+                        title: {
+                            text: 'Logistics Tech Landscape',
+                            left: 'center',
+                            top: 20,
+                            textStyle: {
+                                color: '#334155', // Slate-700
+                                fontSize: 24,
+                                fontFamily: 'Inter',
+                                fontWeight: 600 // Slightly lighter weight
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                            borderColor: '#e2e8f0',
+                            borderWidth: 1,
+                            textStyle: { color: '#475569', fontFamily: 'Inter' },
+                            padding: [10, 15],
+                            extraCssText: 'box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); border-radius: 8px;',
+                            formatter: function (info) {
+                                var treePathInfo = info.treePathInfo;
+                                var treePath = [];
+                                for (var i = 1; i < treePathInfo.length; i++) {
+                                    treePath.push(treePathInfo[i].name);
+                                }
+                                return '<div class="font-medium text-slate-400 text-xs mb-1">' + (treePath.join(' > ') || '') + '</div>' +
+                                       '<div class="font-bold text-slate-700 text-base">' + info.name + '</div>';
+                            }
+                        },
+                        series: [
+                            {
+                                name: 'Logistics Tech',
+                                type: 'treemap',
+                                visibleMin: 300,
+                                label: {
+                                    show: true,
+                                    formatter: '{b}',
+                                    fontSize: 14,
+                                    fontFamily: 'Inter',
+                                    fontWeight: 600,
+                                    color: '#334155' // Slate-700 (Dark text for light background)
+                                },
+                                upperLabel: {
+                                    show: true,
+                                    height: 30,
+                                    color: '#1e293b', // Slate-800 (Dark text for visibility)
+                                    fontWeight: 700,
+                                    fontFamily: 'Inter',
+                                    fontSize: 13
+                                },
+                                itemStyle: {
+                                    borderColor: '#fff',
+                                    borderRadius: 6
+                                },
+                                breadcrumb: { show: false },
+                                levels: [
+                                    {
+                                        itemStyle: {
+                                            borderColor: '#fff',
+                                            borderWidth: 0,
+                                            gapWidth: 2
+                                        },
+                                        upperLabel: {
+                                            show: false
+                                        }
+                                    },
+                                    {
+                                        itemStyle: {
+                                            borderColor: '#fff',
+                                            borderWidth: 4,
+                                            gapWidth: 2,
+                                            shadowBlur: 0,
+                                            shadowColor: 'transparent'
+                                        },
+                                        emphasis: {
+                                            itemStyle: {
+                                                borderColor: '#94a3b8', // Slate-400
+                                                shadowBlur: 10,
+                                                shadowColor: 'rgba(0,0,0,0.1)'
+                                            }
+                                        }
+                                    },
+                                    {
+                                        colorSaturation: [0.3, 0.4], 
+                                        itemStyle: {
+                                            borderWidth: 2,
+                                            gapWidth: 1,
+                                            borderColorSaturation: 0.5
+                                        }
+                                    }
+                                ],
+                                data: treeMapData,
+                                nodeClick: 'link',
+                            }
+                        ]
+                    };
+
+                    myChart.setOption(option);
+                    
+                    myChart.on('click', function (params) {
+                        if (params.data && params.data.item && params.data.item.link) {
+                            openObsidian(params.data.item.link);
+                        }
+                    });
+
+                    window.addEventListener('resize', function() {
+                        myChart.resize();
+                    });
+                };
+
+                const openObsidian = (link) => {
+                    if (link) {
+                        window.location.href = link;
+                    }
+                };
+
+                onMounted(() => {
+                    fetchData();
+                });
+
+                return {
+                    currentView,
+                    kanbanColumns,
+                    getItemsByCategory,
+                    openObsidian
+                };
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
